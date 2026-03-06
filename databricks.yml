@@ -1,0 +1,40 @@
+bundle:
+  name: genie-proxy-app
+
+variables:
+  genie_space_id:
+    description: >
+      The ID of your Genie space. Find it in the Genie space URL
+      (e.g. /genie/rooms/<space_id>) or in the About panel under Space ID.
+  app_name:
+    description: "Name for the Databricks App (lowercase, hyphens only)"
+    default: "genie-proxy"
+  app_description:
+    description: "Description shown in the Apps UI"
+    default: "SP-proxied Genie chat interface with audit logging"
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+
+resources:
+  apps:
+    genie_proxy:
+      name: ${var.app_name}
+      description: ${var.app_description}
+      source_code_path: .
+
+      resources:
+        - name: genie-space
+          genie_space:
+            name: genie-space
+            space_id: ${var.genie_space_id}
+            permission: CAN_RUN
+
+      permissions:
+        - level: CAN_USE
+          group_name: users
